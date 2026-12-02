@@ -362,16 +362,9 @@ with tab1:
         color_continuous_scale="blues"
     )
 
-    fig1.update_layout(
-        paper_bgcolor="#0B1120",
-        plot_bgcolor="#142238",
-        font_color="#E2E8F0"
-    )
-
-    st.plotly_chart(
-        fig1,
-        use_container_width=True
-    )
+    st.plotly_chart(fig1, width="stretch")
+    
+    
 
     category_data = (
         filtered.groupby("category")
@@ -388,15 +381,8 @@ with tab1:
         template="plotly_dark"
     )
 
-    fig2.update_layout(
-        paper_bgcolor="#0B1120",
-        font_color="#E2E8F0"
-    )
-
-    st.plotly_chart(
-        fig2,
-        use_container_width=True
-    )
+    
+    
 
 # ---------------------------------
 # TAB 2: TRAFFIC TRENDS
@@ -436,7 +422,7 @@ with tab2:
 
     st.plotly_chart(
         fig3,
-        use_container_width=True
+        width="stretch"
     )
 
     daily_data = (
@@ -460,10 +446,8 @@ with tab2:
         font_color="#E2E8F0"
     )
 
-    st.plotly_chart(
-        fig4,
-        use_container_width=True
-    )
+    st.plotly_chart(fig4, width="stretch")
+    
 
     st.markdown("#### Peak Activity")
 
@@ -492,7 +476,7 @@ with tab3:
     retail_map = folium.Map(
         location=center,
         zoom_start=14,
-        tiles="CartoDB dark_matter"
+        tiles="OpenStreetMap"
     )
 
     HeatMap(
@@ -534,8 +518,7 @@ with tab3:
 
     st_folium(
         retail_map,
-        height=550,
-        use_container_width=True
+        height=550
     )
 
     st.caption(
@@ -556,10 +539,11 @@ with tab4:
     )
 
     st.dataframe(
-        filtered,
-        use_container_width=True,
-        hide_index=True
-    )
+    filtered,
+    width="stretch",
+    hide_index=True
+)
+    
 
     csv_data = filtered.to_csv(
         index=False
