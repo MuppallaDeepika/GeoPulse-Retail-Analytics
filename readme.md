@@ -1,4 +1,4 @@
-# GeoPulse – Hyper-Local Retail Mobility Analytics
+# **Project:** GeoPulse - Hyper-Local Retail Mobility Analytics – Hyper-Local Retail Mobility Analytics
 
 ## Project Overview
 
