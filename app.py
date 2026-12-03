@@ -329,11 +329,12 @@ c4.metric(
 # 9. ANALYTICS TABS
 # ---------------------------------
 
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📊 Store Analytics",
     "🕒 Traffic Trends",
     "🗺️ Mobility Map",
-    "📋 Data Explorer"
+    "📋 Data Explorer",
+    "🤖 AI Footfall Prediction"
 ])
 
 # ---------------------------------
@@ -516,10 +517,11 @@ with tab3:
             )
         ).add_to(retail_map)
 
-    st_folium(
-        retail_map,
-        height=550
-    )
+    st.components.v1.html(
+    retail_map._repr_html_(),
+    height=580,
+    scrolling=False
+)
 
     st.caption(
         "Coordinates are simulated demonstration data, "
@@ -555,6 +557,114 @@ with tab4:
         file_name="geopulse_filtered_data.csv",
         mime="text/csv"
     )
+
+# ---------------------------------
+# TAB 5: AI FOOTFALL PREDICTION
+# ---------------------------------
+
+with tab5:
+
+    st.subheader("AI-Based Retail Footfall Prediction")
+
+    st.write(
+        "Random Forest machine learning model "
+        "for experimental 24-hour customer footfall forecasting."
+    )
+
+    prediction_file = "data/footfall_predictions.csv"
+
+    try:
+        forecast = pd.read_csv(prediction_file)
+
+        forecast["hour_timestamp"] = pd.to_datetime(
+            forecast["hour_timestamp"]
+        )
+
+        selected_store = st.selectbox(
+            "Select Retail Store",
+            sorted(forecast["store_name"].unique()),
+            key="prediction_store"
+        )
+
+        store_forecast = forecast[
+            forecast["store_name"] == selected_store
+        ].copy()
+
+        # KPI calculations
+        total_predicted = int(
+            store_forecast["predicted_visits"].sum()
+        )
+
+        busiest = store_forecast.loc[
+            store_forecast["predicted_visits"].idxmax()
+        ]
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Predicted Visits",
+            total_predicted
+        )
+
+        col2.metric(
+            "Busiest Hour",
+            busiest["hour_timestamp"].strftime("%I:%M %p")
+        )
+
+        col3.metric(
+            "Highest Hourly Footfall",
+            int(busiest["predicted_visits"])
+        )
+
+        # Forecast chart
+        st.markdown("### Next 24 Hours - Footfall Forecast")
+
+        fig_prediction = px.line(
+            store_forecast,
+            x="hour_timestamp",
+            y="predicted_visits",
+            markers=True,
+            title=f"Predicted Customer Visits - {selected_store}",
+            labels={
+                "hour_timestamp": "Time",
+                "predicted_visits": "Predicted Visits"
+            }
+        )
+
+        fig_prediction.update_layout(
+            paper_bgcolor="#0B1120",
+            plot_bgcolor="#111B2E",
+            font_color="#E2E8F0",
+            xaxis_title="Hour",
+            yaxis_title="Predicted Customer Visits"
+        )
+
+        st.plotly_chart(
+            fig_prediction,
+            width="stretch"
+        )
+
+        st.markdown("### Hourly Prediction Records")
+
+        st.dataframe(
+            store_forecast,
+            width="stretch",
+            hide_index=True
+        )
+
+        st.caption(
+            "Model: Random Forest Regression | "
+            "Forecast: 24 hours | "
+            "Dataset: Simulated retail mobility records. "
+            "Predictions are experimental and not validated "
+            "against real-world retail traffic."
+        )
+
+    except FileNotFoundError:
+        st.warning(
+            "Prediction file not found. "
+            "Please run: python prediction_model.py"
+        )
 
 # ---------------------------------
 # 10. BUSINESS INSIGHTS

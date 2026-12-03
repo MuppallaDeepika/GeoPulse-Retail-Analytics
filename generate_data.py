@@ -24,7 +24,7 @@ for i in range(1200):
 
     date = (
         pd.Timestamp.now().normalize()
-        - pd.Timedelta(days=np.random.randint(0, 30))
+        - pd.Timedelta(days=np.random.randint(1, 31))
         + pd.Timedelta(
             hours=np.random.randint(9, 22),
             minutes=np.random.randint(0, 60)
