@@ -1,4 +1,4 @@
-
+import os
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -539,14 +539,17 @@ with tab4:
     st.write(
         f"Showing {len(filtered):,} records."
     )
-
+                  
     st.dataframe(
-    filtered,
-    width="stretch",
-    hide_index=True
-)
+         filtered,
+         width="stretch",
+         hide_index=True
+    )
+        
     
+        
 
+            
     csv_data = filtered.to_csv(
         index=False
     ).encode("utf-8")
@@ -651,6 +654,76 @@ with tab5:
             width="stretch",
             hide_index=True
         )
+
+        # Model Performance Evaluation
+        st.markdown("### Model Performance Evaluation")
+
+        evaluation_file = "data/model_evaluation.csv"
+
+        if os.path.exists(evaluation_file):
+            evaluation = pd.read_csv(evaluation_file)
+
+            evaluation["hour_timestamp"] = pd.to_datetime(
+                evaluation["hour_timestamp"]
+            )
+
+            errors = (
+                evaluation["visits"] -
+                evaluation["predicted_visits"]
+            )
+
+            mae_value = errors.abs().mean()
+            rmse_value = (errors.pow(2).mean()) ** 0.5
+
+            metric1, metric2 = st.columns(2)
+
+            metric1.metric(
+                "Test MAE",
+                f"{mae_value:.2f} visits"
+            )
+
+            metric2.metric(
+                "Test RMSE",
+                f"{rmse_value:.2f} visits"
+            )
+
+            store_evaluation = evaluation[
+                evaluation["store_name"] == selected_store
+            ].sort_values("hour_timestamp")
+
+            st.markdown("### Actual vs Predicted Visits")
+
+            fig_evaluation = px.line(
+                store_evaluation,
+                x="hour_timestamp",
+                y=["visits", "predicted_visits"],
+                markers=True,
+                title=f"Actual vs Predicted Footfall - {selected_store}",
+                labels={
+                    "hour_timestamp": "Time",
+                    "value": "Customer Visits",
+                    "variable": "Visit Type"
+                }
+            )
+
+            st.plotly_chart(
+                fig_evaluation,
+                width="stretch"
+            )
+
+            st.download_button(
+                "Download Model Evaluation CSV",
+                data=evaluation.to_csv(index=False).encode("utf-8"),
+                file_name="geopulse_model_evaluation.csv",
+                mime="text/csv"
+            )
+
+        else:
+            st.info(
+                "Model evaluation file not found. "
+                "Please run: python prediction_model.py"
+            )
+
 
         st.caption(
             "Model: Random Forest Regression | "

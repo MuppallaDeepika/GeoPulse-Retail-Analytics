@@ -3,8 +3,7 @@ import pandas as pd
 import numpy as np
 
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error
-
+from sklearn.metrics import mean_absolute_error, mean_squared_error
 
 # 1. Load the GeoPulse dataset
 df = pd.read_csv("data/geopulse_mobility.csv")
@@ -90,10 +89,33 @@ model = RandomForestRegressor(
 )
 
 model.fit(X_train, y_train)
-
 # 6. Evaluate the model
 predictions = model.predict(X_test)
+
 mae = mean_absolute_error(y_test, predictions)
+
+rmse = np.sqrt(
+    mean_squared_error(y_test, predictions)
+)
+
+# Save actual and predicted test results
+evaluation_data = hourly_data.loc[
+    test_mask,
+    ["store_name", "hour_timestamp", "visits"]
+].copy()
+
+evaluation_data["predicted_visits"] = predictions.round(2)
+
+evaluation_data.to_csv(
+    "data/model_evaluation.csv",
+    index=False
+)
+
+print("\n========== MODEL PERFORMANCE ==========")
+print("Mean Absolute Error (MAE):", round(mae, 2))
+print("Root Mean Squared Error (RMSE):", round(rmse, 2))
+print("Evaluation records:", len(evaluation_data))
+print("Evaluation results saved successfully!")
 
 print("\n========== GEOPULSE AI FOOTFALL PREDICTION ==========")
 print("Training records:", len(X_train))
