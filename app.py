@@ -705,6 +705,38 @@ with tab5:
                     "variable": "Visit Type"
                 }
             )
+            
+            
+            fig_evaluation.update_layout(
+                paper_bgcolor="#0B1120",
+                plot_bgcolor="#111B2E",
+                font=dict(
+                    color="#E2E8F0",
+                    size=13
+                ),
+                title=dict(
+                    font=dict(
+                        color="#FFFFFF",
+                        size=18
+                    )
+                ),
+                xaxis=dict(
+                    title="Time",
+                    color="#E2E8F0",
+                    gridcolor="#334155"
+                ),
+                yaxis=dict(
+                    title="Customer Visits",
+                    color="#E2E8F0",
+                    gridcolor="#334155"
+                ),
+                legend=dict(
+                    title="Visit Type",
+                    font=dict(color="#FFFFFF")
+                )
+            )
+
+
 
             st.plotly_chart(
                 fig_evaluation,

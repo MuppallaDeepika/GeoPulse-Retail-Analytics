@@ -1,8 +1,10 @@
-# **Project:** GeoPulse - Hyper-Local Retail Mobility Analyticsgit status – Hyper-Local Retail Mobility Analytics
+# GeoPulse – Hyper-Local Retail Mobility Analytics
 
 ## Project Overview
 
 GeoPulse is a retail mobility analytics platform developed using Python and Streamlit. It helps understand retail footfall, customer movement patterns, store performance, and customer visit duration through interactive data visualizations.
+
+The project also includes an experimental machine learning model for forecasting retail footfall over the next 24 hours.
 
 ## Objectives
 
@@ -11,6 +13,7 @@ GeoPulse is a retail mobility analytics platform developed using Python and Stre
 - Compare retail store performance.
 - Visualize retail mobility patterns using maps.
 - Provide useful business insights through data analytics.
+- Experiment with machine learning-based footfall forecasting.
 
 ## Key Features
 
@@ -21,6 +24,30 @@ GeoPulse is a retail mobility analytics platform developed using Python and Stre
 - Retail mobility heatmap.
 - Customer visit records and data explorer.
 - Filtered CSV data download.
+- AI-based 24-hour footfall prediction using Random Forest Regression.
+- Store-wise predicted customer visits.
+- Model performance evaluation using MAE and RMSE.
+- Actual vs Predicted Visits visualization.
+- Downloadable model evaluation report.
+
+## AI Footfall Prediction
+
+GeoPulse uses a Random Forest Regression model to forecast customer footfall for the next 24 hours.
+
+The model uses time-based features such as hour and day of the week, along with store information.
+
+### Model Performance
+
+The model is evaluated using a chronological test dataset.
+
+| Evaluation Metric | Result |
+|---|---:|
+| Mean Absolute Error (MAE) | 0.36 visits |
+| Root Mean Squared Error (RMSE) | 0.61 visits |
+
+The dashboard displays actual and predicted visits to help compare model performance.
+
+**Note:** These results are based on simulated retail mobility data. They should not be interpreted as proof of real-world forecasting accuracy.
 
 ## Technologies Used
 
@@ -31,20 +58,25 @@ GeoPulse is a retail mobility analytics platform developed using Python and Stre
 - Plotly
 - Folium
 - Streamlit-Folium
+- Scikit-learn
+- Random Forest Regression
 
 ## Project Structure
 
 ```text
 GeoPulse/
-│
-├── data/
-│   └── geopulse_mobility.csv
-│
-├── app.py
-├── generate_data.py
-├── requirements.txt
-├── README.md
-└── .gitignore
+|
+|-- data/
+|   |-- geopulse_mobility.csv
+|   |-- footfall_predictions.csv
+|   |-- model_evaluation.csv
+|
+|-- app.py
+|-- generate_data.py
+|-- prediction_model.py
+|-- requirements.txt
+|-- README.md
+|-- .gitignore
 ```
 
 ## Installation and Execution
@@ -73,13 +105,19 @@ pip install -r requirements.txt
 python generate_data.py
 ```
 
-5. Run the Streamlit application:
+5. Generate AI predictions and model evaluation files:
+
+```bash
+python prediction_model.py
+```
+
+6. Run the Streamlit application:
 
 ```bash
 streamlit run app.py
 ```
 
-6. Open the local URL displayed in the terminal.
+7. Open the local URL displayed in the terminal.
 
 ## Dataset Information
 
@@ -89,10 +127,17 @@ The project uses a simulated dataset containing 1,200 retail visit records. It i
 
 ## Expected Outcome
 
-GeoPulse provides an interactive way to explore retail activity, identify customer traffic patterns, compare store performance, and support data-driven retail decisions.
+GeoPulse provides an interactive way to explore retail activity, identify customer traffic patterns, compare store performance, and experiment with machine learning-based footfall forecasting to support data-driven retail decisions.
+
+## Future Enhancements
+
+- Improve prediction performance using larger and more realistic datasets.
+- Explore additional machine learning algorithms.
+- Add more advanced retail mobility analytics.
+- Deploy the dashboard as a web application.
 
 ## Author
 
-Deepika Muppalla
+**Deepika Muppalla**
 
 **Project:** GeoPulse – Hyper-Local Retail Mobility Analytics
