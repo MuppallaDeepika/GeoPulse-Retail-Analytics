@@ -234,7 +234,7 @@ if start_date > end_date:
 filtered = df[
     (df["visit_date"] >= start_date) &
     (df["visit_date"] <= end_date)
-].copy()
+]
 
 if selected_store != "All Stores":
     filtered = filtered[
@@ -336,7 +336,6 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📋 Data Explorer",
     "🤖 AI Footfall Prediction"
 ])
-
 # ---------------------------------
 # TAB 1: STORE ANALYTICS
 # ---------------------------------
@@ -345,6 +344,7 @@ with tab1:
 
     st.subheader("Retail Store Performance")
 
+    # Calculate visits for each store
     store_data = (
         filtered.groupby("store_name")
         .size()
@@ -352,6 +352,7 @@ with tab1:
         .sort_values("visits", ascending=False)
     )
 
+    # Store visits comparison chart
     fig1 = px.bar(
         store_data,
         x="store_name",
@@ -364,8 +365,81 @@ with tab1:
     )
 
     st.plotly_chart(fig1, width="stretch")
-    
-    
+
+    # STORE PERFORMANCE RANKING
+    st.markdown("### 🏆 Store Performance Ranking")
+
+    ranking_data = store_data.copy()
+
+    ranking_data.insert(
+        0,
+        "Rank",
+        range(1, len(ranking_data) + 1)
+    )
+
+    total_store_visits = ranking_data["visits"].sum()
+
+    ranking_data["Visit Share (%)"] = (
+        ranking_data["visits"] / total_store_visits * 100
+    ).round(1)
+
+    best_store = ranking_data.iloc[0]
+
+    st.metric(
+        "Top Performing Store",
+        best_store["store_name"],
+        f'{best_store["visits"]} visits'
+    )
+
+    st.dataframe(
+        ranking_data,
+        width="stretch",
+        hide_index=True
+    )
+
+    # Download Store Performance Report
+    ranking_csv = ranking_data.to_csv(
+        index=False
+    ).encode("utf-8")
+
+    st.download_button(
+        label="⬇️ Download Store Performance Report",
+        data=ranking_csv,
+        file_name="geopulse_store_performance.csv",
+        mime="text/csv"
+    )
+
+    # STORE PERFORMANCE SUMMARY
+    st.markdown("### 📈 Store Performance Summary")
+
+    highest_visits = ranking_data["visits"].max()
+    lowest_visits = ranking_data["visits"].min()
+    visit_difference = highest_visits - lowest_visits
+
+    summary1, summary2, summary3 = st.columns(3)
+
+    summary1.metric(
+        "Stores Analyzed",
+        len(ranking_data)
+    )
+
+    summary2.metric(
+        "Highest Visits",
+        highest_visits
+    )
+
+    summary3.metric(
+        "Lowest Visits",
+        lowest_visits
+    )
+
+    st.info(
+        f"The difference between the highest and lowest "
+        f"store visits is {visit_difference}."
+    )
+
+    # CATEGORY ANALYSIS
+    st.markdown("### Retail Category Analysis")
 
     category_data = (
         filtered.groupby("category")
@@ -382,9 +456,17 @@ with tab1:
         template="plotly_dark"
     )
 
-    
-    
+    st.plotly_chart(fig2, width="stretch")
 
+
+# ---------------------------------
+# TAB 2: TRAFFIC TRENDS
+# ---------------------------------
+
+# ---------------------------------
+ 
+# ---------------------------------
+#
 # ---------------------------------
 # TAB 2: TRAFFIC TRENDS
 # ---------------------------------
@@ -393,6 +475,7 @@ with tab2:
 
     st.subheader("Customer Activity Analysis")
 
+    # Hourly traffic
     hourly_data = (
         filtered.groupby("hour")
         .size()
@@ -409,23 +492,11 @@ with tab2:
         template="plotly_dark"
     )
 
-    fig3.update_traces(
-        line=dict(width=3)
-    )
+    fig3.update_traces(line=dict(width=3))
 
-    fig3.update_layout(
-        paper_bgcolor="#0B1120",
-        plot_bgcolor="#142238",
-        font_color="#E2E8F0",
-        xaxis_title="Hour of Day",
-        yaxis_title="Number of Visits"
-    )
+    st.plotly_chart(fig3, width="stretch")
 
-    st.plotly_chart(
-        fig3,
-        width="stretch"
-    )
-
+    # Daily traffic
     daily_data = (
         filtered.groupby("visit_date")
         .size()
@@ -441,21 +512,52 @@ with tab2:
         template="plotly_dark"
     )
 
-    fig4.update_layout(
-        paper_bgcolor="#0B1120",
-        plot_bgcolor="#142238",
-        font_color="#E2E8F0"
+    st.plotly_chart(fig4, width="stretch")
+
+    # Weekly traffic
+    st.markdown("### 📅 Weekly Customer Traffic")
+
+    weekday_order = [
+        "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday", "Sunday"
+    ]
+
+    weekday_data = (
+        filtered["day_name"]
+        .value_counts()
+        .reindex(weekday_order, fill_value=0)
+        .rename_axis("Day")
+        .reset_index(name="Visits")
     )
 
-    st.plotly_chart(fig4, width="stretch")
-    
+    fig_weekday = px.bar(
+        weekday_data,
+        x="Day",
+        y="Visits",
+        text="Visits",
+        title="Customer Visits by Day of the Week",
+        template="plotly_dark",
+        color="Visits",
+        color_continuous_scale="blues"
+    )
+
+    st.plotly_chart(fig_weekday, width="stretch")
+
+    busiest_day = weekday_data.loc[
+        weekday_data["Visits"].idxmax()
+    ]
+
+    st.info(
+        f"Busiest day: {busiest_day['Day']} "
+        f"with {busiest_day['Visits']} visits."
+    )
 
     st.markdown("#### Peak Activity")
 
-    st.metric(
-        "Busiest Hour",
-        f"{peak_hour}:00"
-    )
+    st.metric("Busiest Hour", f"{peak_hour}:00")
+
+
+# ---------------------------------
 
 # ---------------------------------
 # TAB 3: MOBILITY MAP
@@ -517,11 +619,11 @@ with tab3:
             )
         ).add_to(retail_map)
 
-    st.components.v1.html(
-    retail_map._repr_html_(),
-    height=580,
-    scrolling=False
-)
+        st.components.v1.html(
+        retail_map._repr_html_(),
+        height=580,
+        scrolling=False
+    )
 
     st.caption(
         "Coordinates are simulated demonstration data, "
@@ -545,13 +647,8 @@ with tab4:
          width="stretch",
          hide_index=True
     )
-        
-    
-        
-
-            
     csv_data = filtered.to_csv(
-        index=False
+    index=False
     ).encode("utf-8")
 
     st.download_button(
@@ -560,6 +657,13 @@ with tab4:
         file_name="geopulse_filtered_data.csv",
         mime="text/csv"
     )
+        
+    
+        
+
+            
+    
+    
 
 # ---------------------------------
 # TAB 5: AI FOOTFALL PREDICTION
