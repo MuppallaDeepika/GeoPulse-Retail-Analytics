@@ -29,6 +29,24 @@ The project also includes an experimental machine learning model for forecasting
 - Model performance evaluation using MAE and RMSE.
 - Actual vs Predicted Visits visualization.
 - Downloadable model evaluation report.
+## Dashboard Modules
+
+The GeoPulse application contains five interactive dashboard sections:
+
+1. **Store Analytics:** Displays key performance indicators and store-wise retail visit analysis.
+2. **Traffic Trends:** Helps analyze daily and hourly customer visit patterns.
+3. **Mobility Map:** Displays retail store locations and mobility heatmap visualizations.
+4. **Data Explorer:** Allows users to explore filtered retail visit records and download CSV data.
+5. **AI Footfall Prediction:** Presents experimental 24-hour footfall forecasts, model evaluation metrics, and actual versus predicted comparisons.
+
+## Data Processing Workflow
+
+1. Generate simulated retail mobility data using Python and NumPy.
+2. Store the generated records in CSV format.
+3. Process and filter the dataset using Pandas.
+4. Perform retail analytics and create visualizations using Plotly and Folium.
+5. Train a Random Forest Regression model using Scikit-learn.
+6. Display analytics and prediction results through the Streamlit dashboard.
 
 ## AI Footfall Prediction
 

@@ -43,6 +43,41 @@ for i in range(1200):
 
 df = pd.DataFrame(records)
 
+# Data Validation
+print("\nRunning data validation...")
+
+# Check for missing values
+missing_values = df.isnull().sum().sum()
+
+# Check for duplicate records
+duplicate_records = df.duplicated().sum()
+
+# Validate dwell duration
+invalid_dwell = (~df["dwell_minutes"].between(1, 1440)).sum()
+
+# Validate geographical coordinates
+invalid_latitude = (~df["latitude"].between(-90, 90)).sum()
+invalid_longitude = (~df["longitude"].between(-180, 180)).sum()
+
+print("Missing values:", missing_values)
+print("Duplicate records:", duplicate_records)
+print("Invalid dwell durations:", invalid_dwell)
+print("Invalid latitude values:", invalid_latitude)
+print("Invalid longitude values:", invalid_longitude)
+
+# Stop execution if invalid data is detected
+if any([
+    missing_values,
+    duplicate_records,
+    invalid_dwell,
+    invalid_latitude,
+    invalid_longitude
+]):
+    raise ValueError("Data validation failed. Please check the dataset.")
+
+print("Data validation passed successfully!")
+
+
 df.to_csv("data/geopulse_mobility.csv", index=False)
 
 print("GeoPulse dataset created successfully!")
